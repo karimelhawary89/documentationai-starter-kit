@@ -1,0 +1,119 @@
+---
+title: Authentication
+description: Learn how to authenticate with Aaron AI APIs and manage access tokens
+---
+
+## Authentication Overview
+
+Authentication is the process of verifying the identity of users or applications accessing Aaron AI's services. The platform supports multiple authentication methods to ensure secure and flexible access control for your documentation resources.
+
+<Callout kind="info">All API requests to Aaron AI must include proper authentication credentials to ensure data security and access control.</Callout>
+
+## Supported Authentication Methods
+
+Aaron AI provides several authentication options depending on your use case and integration requirements.
+
+<Tabs>
+  <Tab title="API Keys" icon="key">
+    Use API keys for programmatic access to Aaron AI services. This method is ideal for server-to-server communications and automated processes.
+
+    <Steps>
+      <Step title="Generate API Key" icon="plus">
+        Navigate to your account settings and click "Generate New API Key".
+      </Step>
+      <Step title="Store Securely" icon="lock">
+        Store the API key securely in your application's configuration.
+      </Step>
+      <Step title="Include in Requests" icon="send">
+        Include the API key in the `Authorization` header of your requests.
+      </Step>
+    </Steps>
+
+    <CodeGroup tabs="JavaScript,Python">
+      ```javascript
+const response = await fetch('/api/documents', {
+  headers: {
+    'Authorization': 'Bearer your-api-key-here',
+    'Content-Type': 'application/json',
+  },
+});
+const documents = await response.json();
+```
+      ```python
+import requests
+
+headers = {
+    'Authorization': 'Bearer your-api-key-here',
+    'Content-Type': 'application/json',
+}
+response = requests.get('/api/documents', headers=headers)
+print(response.json())
+```
+    </CodeGroup>
+  </Tab>
+  <Tab title="OAuth 2.0" icon="shield">
+    OAuth 2.0 provides delegated access for user authentication. This method allows users to grant permissions to third-party applications without sharing their credentials.
+
+    <Expandable title="OAuth Flow Steps" default-open="false">
+      1. Redirect user to Aaron AI authorization endpoint
+      2. User grants permissions
+      3. Receive authorization code
+      4. Exchange code for access token
+    </Expandable>
+  </Tab>
+  <Tab title="Single Sign-On" icon="user">
+    Integrate with popular identity providers like Google, Microsoft, and Okta for seamless authentication.
+  </Tab>
+</Tabs>
+
+## Managing Access Tokens
+
+Access tokens are temporary credentials that grant access to Aaron AI resources. They have expiration times and can be refreshed as needed.
+
+<Columns cols={2}>
+  <Card title="Token Expiration" icon="clock" href="#token-expiration">
+    Access tokens typically expire after 1 hour. Use refresh tokens to obtain new access tokens.
+  </Card>
+  <Card title="Token Scopes" icon="settings" href="#token-scopes">
+    Define specific permissions for each token to follow the principle of least privilege.
+  </Card>
+</Columns>
+
+## Security Best Practices
+
+Follow these guidelines to maintain secure authentication practices when using Aaron AI.
+
+<Steps>
+  <Step title="Use HTTPS" icon="lock">
+    Always use HTTPS for all API communications to encrypt data in transit.
+  </Step>
+  <Step title="Rotate Keys Regularly" icon="refresh-cw">
+    Regularly rotate API keys and access tokens to minimize security risks.
+  </Step>
+  <Step title="Monitor Usage" icon="eye">
+    Monitor API usage and authentication attempts to detect suspicious activity.
+  </Step>
+  <Step title="Implement Rate Limiting" icon="shield">
+    Use rate limiting to prevent abuse of authentication endpoints.
+  </Step>
+</Steps>
+
+<Callout kind="danger">Never expose API keys or access tokens in client-side code or public repositories. Use environment variables or secure key management systems instead.</Callout>
+
+## Troubleshooting Authentication Issues
+
+Common authentication problems and their solutions.
+
+<ExpandableGroup>
+  <Expandable title="Invalid API Key Error">
+    Verify that your API key is correct and hasn't expired. Check the Authorization header format.
+  </Expandable>
+  <Expandable title="Token Expired">
+    Use the refresh token endpoint to obtain a new access token before making API calls.
+  </Expandable>
+  <Expandable title="Insufficient Permissions">
+    Ensure your token has the required scopes for the operation you're attempting.
+  </Expandable>
+</ExpandableGroup>
+
+By following these authentication guidelines, you can ensure secure and reliable access to Aaron AI's documentation platform while maintaining the integrity of your data and resources.

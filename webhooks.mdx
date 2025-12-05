@@ -1,0 +1,181 @@
+---
+title: Webhooks
+description: Set up webhooks to automate documentation updates and integrate with external systems
+---
+
+## Webhooks Overview
+
+Webhooks in Aaron AI allow you to receive real-time notifications about events in your documentation workspace. When specific events occur, such as document creation or updates, Aaron AI sends HTTP POST requests to configured URLs, enabling you to automate workflows and keep external systems in sync.
+
+<Callout kind="info">Webhooks provide a powerful way to integrate Aaron AI with your existing development and deployment pipelines.</Callout>
+
+## Supported Events
+
+Aaron AI supports a variety of events that can trigger webhook notifications.
+
+<Tabs>
+  <Tab title="Document Events" icon="file-text">
+    Events related to document lifecycle and content changes.
+
+    | Event | Description |
+    |-------|-------------|
+    | document.created | Fired when a new document is created |
+    | document.updated | Fired when a document is modified |
+    | document.deleted | Fired when a document is removed |
+  </Tab>
+  <Tab title="Project Events" icon="folder">
+    Events related to project management and structure.
+
+    | Event | Description |
+    |-------|-------------|
+    | project.created | Fired when a new project is created |
+    | project.updated | Fired when project settings change |
+    | project.deleted | Fired when a project is removed |
+  </Tab>
+  <Tab title="User Events" icon="users">
+    Events related to user management and permissions.
+
+    | Event | Description |
+    |-------|-------------|
+    | user.invited | Fired when a user is invited to a workspace |
+    | user.joined | Fired when a user accepts an invitation |
+    | user.removed | Fired when a user is removed from a workspace |
+  </Tab>
+</Tabs>
+
+## Setting Up Webhooks
+
+Configure webhooks in your Aaron AI workspace to start receiving event notifications.
+
+<Steps>
+  <Step title="Access Webhook Settings" icon="settings">
+    Navigate to Settings > Webhooks in your workspace dashboard.
+  </Step>
+  <Step title="Create New Webhook" icon="plus">
+    Click "Add Webhook" and provide a name and target URL.
+  </Step>
+  <Step title="Select Events" icon="check-circle">
+    Choose which events should trigger this webhook.
+  </Step>
+  <Step title="Test Configuration" icon="play">
+    Send a test event to verify your endpoint receives notifications.
+  </Step>
+</Steps>
+
+## Webhook Payload Structure
+
+Understand the format of webhook payloads to properly handle incoming notifications.
+
+<CodeGroup tabs="JSON Example,Schema">
+  ```json
+{
+  "event": "document.updated",
+  "timestamp": "2024-01-15T10:30:00Z",
+  "workspace": {
+    "id": "ws_123456",
+    "name": "My Workspace"
+  },
+  "data": {
+    "document": {
+      "id": "doc_789",
+      "title": "API Reference",
+      "project_id": "proj_456",
+      "updated_by": "user_123",
+      "version": 2
+    },
+    "changes": [
+      "content",
+      "metadata"
+    ]
+  },
+  "signature": "sha256=abc123..."
+}
+```
+  ```json
+{
+  "type": "object",
+  "properties": {
+    "event": {"type": "string"},
+    "timestamp": {"type": "string", "format": "date-time"},
+    "workspace": {
+      "type": "object",
+      "properties": {
+        "id": {"type": "string"},
+        "name": {"type": "string"}
+      }
+    },
+    "data": {"type": "object"},
+    "signature": {"type": "string"}
+  },
+  "required": ["event", "timestamp", "data"]
+}
+```
+</CodeGroup>
+
+## Security and Validation
+
+Ensure webhook security with proper validation and authentication.
+
+<Columns cols={2}>
+  <Card title="Signature Verification" icon="shield" href="#signature-verification">
+    Verify webhook authenticity using HMAC signatures.
+  </Card>
+  <Card title="IP Whitelisting" icon="lock" href="#ip-whitelisting">
+    Restrict incoming requests to known Aaron AI IP addresses.
+  </Card>
+</Columns>
+
+<Expandable title="Implementing Signature Verification" default-open="false">
+  ```javascript
+function verifySignature(payload, signature, secret) {
+  const expectedSignature = crypto
+    .createHmac('sha256', secret)
+    .update(JSON.stringify(payload))
+    .digest('hex');
+  return crypto.timingSafeEqual(
+    Buffer.from(signature, 'hex'),
+    Buffer.from(expectedSignature, 'hex')
+  );
+}
+
+// Usage
+app.post('/webhook', (req, res) => {
+  const isValid = verifySignature(req.body, req.headers['x-aaron-signature'], process.env.WEBHOOK_SECRET);
+  if (!isValid) {
+    return res.status(401).send('Invalid signature');
+  }
+  // Process webhook
+});
+```
+</Expandable>
+
+## Common Use Cases
+
+Explore practical applications of webhooks in your workflows.
+
+<ExpandableGroup>
+  <Expandable title="CI/CD Integration">
+    Trigger automated builds or deployments when documentation is updated.
+  </Expandable>
+  <Expandable title="Notification Systems">
+    Send notifications to Slack or email when important documents change.
+  </Expandable>
+  <Expandable title="Content Sync">
+    Keep external knowledge bases or wikis in sync with Aaron AI.
+  </Expandable>
+</ExpandableGroup>
+
+<Callout kind="tip">Start with a simple webhook endpoint to log events, then gradually add more complex automation as you become comfortable with the payload structure.</Callout>
+
+## Troubleshooting Webhooks
+
+Address common issues and ensure reliable webhook delivery.
+
+| Issue | Solution |
+|-------|----------|
+| Webhook not firing | Check event selection and webhook URL accessibility |
+| Invalid signature | Verify webhook secret matches the one in Aaron AI |
+| Duplicate events | Implement idempotency in your webhook handler |
+| Timeouts | Ensure your endpoint responds within 10 seconds |
+
+By leveraging webhooks, you can create powerful integrations that keep your documentation ecosystem connected and up-to-date with minimal manual intervention.
